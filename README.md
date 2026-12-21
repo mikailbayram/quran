@@ -45,52 +45,39 @@ the Quran Foundation; it uses their public API.
 
 ## Install
 
-All methods need GTK ≥ 4.22, libadwaita ≥ 1.9 and GStreamer (GNOME 50 era: Arch,
-Fedora 44, Ubuntu 26.04 or newer). On Arch Linux:
-
 ```sh
-sudo pacman -S --needed gtk4 libadwaita gstreamer gst-plugins-base gst-plugins-good
+curl -fsSL https://raw.githubusercontent.com/mikailbayram/quran/master/scripts/install.sh | sh
 ```
 
-(Debian/Ubuntu: `libgtk-4-dev libadwaita-1-dev libgstreamer1.0-dev
-libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`; Fedora:
-`gtk4-devel libadwaita-devel gstreamer1-devel gstreamer1-plugins-base-devel
-gstreamer1-plugins-good`.) Building also needs a Rust toolchain (`rustup` or your
-distro's `rust` package).
+This downloads the source, builds it and installs the `quran` binary, menu entry
+and icon into `~/.local`. Run it again to update. To remove the app (your data is
+kept), add `-s -- --uninstall` after `sh`.
 
-### Arch Linux (PKGBUILD)
+The build needs a Rust toolchain (`rustup` or your distro's `rust` package) and
+GTK ≥ 4.22, libadwaita ≥ 1.9 and GStreamer, which means a GNOME 50 era distro:
+Arch, Fedora 44, Ubuntu 26.04 or newer.
 
-```sh
-git clone https://github.com/mikailbayram/quran && cd quran/packaging/arch
-makepkg -si
-```
+| Distro | Packages |
+| --- | --- |
+| Arch | `gtk4 libadwaita gstreamer gst-plugins-base gst-plugins-good` |
+| Fedora | `gtk4-devel libadwaita-devel gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-good` |
+| Debian/Ubuntu | `libgtk-4-dev libadwaita-1-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good` |
 
-Installs `quran` to `/usr/bin` with a desktop entry and icon, as the
-`quran-desktop-git` package.
+### Other ways
 
-### Install script (any distro)
+- **Arch package**: `makepkg -si` in [`packaging/arch`](packaging/arch) builds and
+  installs `quran-desktop-git` system-wide.
+- **From a checkout**: `./scripts/install.sh` does the same as the one-liner using
+  your local source.
+- **Cargo**: `cargo install --git https://github.com/mikailbayram/quran quran-desktop`
+  installs only the binary, with no menu entry.
 
-```sh
-git clone https://github.com/mikailbayram/quran && cd quran
-./scripts/install.sh               # binary, menu entry and icon, into ~/.local
-./scripts/install.sh --uninstall   # remove (keeps your data)
-```
-
-### Cargo
-
-```sh
-cargo install --git https://github.com/mikailbayram/quran quran-desktop
-```
-
-This installs only the `quran` binary to `~/.cargo/bin` (no menu entry).
-
-### Run from source
+## Usage
 
 ```sh
-cargo build --release
-./target/release/quran            # open the home screen
-./target/release/quran 2:255      # jump straight to a verse
-./target/release/quran 18         # or a surah
+quran            # open the home screen
+quran 2:255      # jump straight to a verse
+quran 18         # or a surah
 ```
 
 The first time a surah is opened it needs an internet connection; after that it
