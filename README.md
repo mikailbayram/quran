@@ -72,9 +72,8 @@ Installs `quran` to `/usr/bin` with a desktop entry and icon, as the
 
 ```sh
 git clone https://github.com/mikailbayram/quran && cd quran
-./scripts/install.sh                     # to ~/.local (binary, desktop entry, icon)
-sudo PREFIX=/usr/local ./scripts/install.sh   # system-wide
-./scripts/install.sh --uninstall         # remove (keeps your data)
+./scripts/install.sh               # binary, menu entry and icon, into ~/.local
+./scripts/install.sh --uninstall   # remove (keeps your data)
 ```
 
 ### Cargo
