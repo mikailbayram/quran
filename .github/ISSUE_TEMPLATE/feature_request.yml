@@ -1,0 +1,10 @@
+name: Feature request
+description: Suggest something the app should do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like?
+      description: The problem you are trying to solve, and how quran.com or another app handles it if that applies.
+    validations:
+      required: true

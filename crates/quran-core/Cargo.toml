@@ -3,6 +3,13 @@ name = "quran-core"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Platform-independent core of the Quran app: quran.com API client, SQLite cache, models and settings"
+categories = ["api-bindings"]
 
 [dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "gzip", "brotli", "stream"] }

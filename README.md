@@ -1,7 +1,21 @@
-# Quran
+<p align="center">
+  <img src="data/icons/io.github.mikailbayram.Quran.svg" alt="" width="96">
+</p>
 
-A fast, native Quran app for the Linux desktop, modelled on [quran.com](https://quran.com).
-Written in Rust with GTK4, libadwaita and GStreamer.
+<h1 align="center">Quran</h1>
+
+<p align="center">
+  A fast, native Quran app for the Linux desktop, modelled on <a href="https://quran.com">quran.com</a>.<br>
+  Written in Rust with GTK4, libadwaita and GStreamer.
+</p>
+
+<p align="center">
+  <a href="https://github.com/mikailbayram/quran/actions/workflows/ci.yml"><img src="https://github.com/mikailbayram/quran/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+</p>
+
+This is an independent, unofficial project. It is not affiliated with quran.com or
+the Quran Foundation; it uses their public API.
 
 <p align="center">
   <img src="docs/screenshots/reading-light.png" alt="Mushaf reading view" width="49%">
@@ -31,7 +45,8 @@ Written in Rust with GTK4, libadwaita and GStreamer.
 
 ## Install
 
-All methods need GTK4, libadwaita and GStreamer. On Arch Linux:
+All methods need GTK ≥ 4.22, libadwaita ≥ 1.9 and GStreamer (GNOME 50 era: Arch,
+Fedora 44, Ubuntu 26.04 or newer). On Arch Linux:
 
 ```sh
 sudo pacman -S --needed gtk4 libadwaita gstreamer gst-plugins-base gst-plugins-good
@@ -82,7 +97,7 @@ cargo build --release
 The first time a surah is opened it needs an internet connection; after that it
 works offline. Recitations stream unless downloaded from the player bar.
 
-### Keyboard shortcuts
+## Keyboard shortcuts
 
 | Keys | Action |
 | --- | --- |
@@ -104,7 +119,7 @@ crates/
     src/ui/       home, reader (translation + Mushaf views), player bar,
                   settings drawer, search, dialogs
     resources/    bundled fonts and artwork
-data/             desktop entry and app icon
+data/             desktop entry, AppStream metadata and app icon
 packaging/arch/   PKGBUILD
 scripts/          install.sh
 docs/screenshots/
@@ -139,8 +154,16 @@ Opt-in debugging hooks (not used in normal runs):
 - `QURAN_LAYOUT_DEBUG=1` — logs Mushaf line widths and word gaps.
 
 ```sh
-cargo test -p quran-core
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Wrong text, translation or timing? Use the "Quran text or translation error"
+issue template and include the verse key.
 
 ## License
 

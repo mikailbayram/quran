@@ -1,0 +1,26 @@
+name: Bug report
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. Screenshots help a lot for layout problems.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Where in the Quran?
+      description: Surah, verse or Mushaf page, plus script and view if relevant (e.g. "2:255, Reading view, V2 font").
+  - type: input
+    attributes:
+      label: System
+      description: Distro, desktop, GTK and libadwaita versions, and how you installed the app.
+      placeholder: Arch, Hyprland, GTK 4.22, libadwaita 1.9, PKGBUILD
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Crash log
+      description: If the app crashed, paste the end of ~/.local/share/quran-desktop/crash.log.
+      render: text

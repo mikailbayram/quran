@@ -1,0 +1,28 @@
+name: Quran text or translation error
+description: A verse, word, translation or timing that is wrong
+labels: [text]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        The app displays text exactly as served by the quran.com API. If quran.com shows the
+        same error it has to be fixed there, but please still report it here so it can be
+        tracked.
+  - type: input
+    attributes:
+      label: Verse
+      placeholder: "2:255"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is wrong?
+      description: What the app shows and what it should show, with the script, translation or reciter involved.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Does quran.com show the same thing?
+      options: ["Yes", "No", "Not checked"]
+    validations:
+      required: true

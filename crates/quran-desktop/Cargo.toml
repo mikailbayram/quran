@@ -3,6 +3,13 @@ name = "quran-desktop"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Fast native Quran reader and player for the Linux desktop (GTK4, libadwaita, GStreamer)"
+categories = ["gui", "multimedia::audio"]
 
 [[bin]]
 name = "quran"

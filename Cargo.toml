@@ -6,6 +6,11 @@ members = ["crates/quran-core", "crates/quran-desktop"]
 edition = "2024"
 version = "0.1.0"
 license = "MIT"
+authors = ["Mikail Bayram"]
+repository = "https://github.com/mikailbayram/quran"
+homepage = "https://github.com/mikailbayram/quran"
+readme = "README.md"
+keywords = ["quran", "gtk4", "libadwaita", "linux", "islam"]
 
 [profile.release]
 lto = "thin"
