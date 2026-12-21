@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.mikailbayram.Quran</id>
+  <name>Quran</name>
+  <summary>Read and listen to the Quran</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.mikailbayram">
+    <name>Mikail Bayram</name>
+  </developer>
+  <description>
+    <p>
+      A fast, native Quran app modelled on quran.com. It is an independent, unofficial
+      project that uses the public quran.com API.
+    </p>
+    <ul>
+      <li>Reading view laid out like the printed Madani Mushaf, with Uthmanic Hafs and IndoPak scripts</li>
+      <li>Translation view with any number of translations and word-by-word meanings</li>
+      <li>Recitations with verse and word highlighting, repeat, playback speed and offline download</li>
+      <li>Tafsir, surah info, search, bookmarks and continue reading</li>
+      <li>Light, sepia and dark themes</li>
+      <li>Everything you open is cached and works offline afterwards</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.mikailbayram.Quran.desktop</launchable>
+  <provides>
+    <binary>quran</binary>
+  </provides>
+  <url type="homepage">https://github.com/mikailbayram/quran</url>
+  <url type="bugtracker">https://github.com/mikailbayram/quran/issues</url>
+  <url type="vcs-browser">https://github.com/mikailbayram/quran</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Reading view laid out like the printed Mushaf</caption>
+      <image>https://raw.githubusercontent.com/mikailbayram/quran/master/docs/screenshots/reading-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Translation view during recitation</caption>
+      <image>https://raw.githubusercontent.com/mikailbayram/quran/master/docs/screenshots/translation-playing.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Home screen</caption>
+      <image>https://raw.githubusercontent.com/mikailbayram/quran/master/docs/screenshots/home-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Reading view in the dark theme</caption>
+      <image>https://raw.githubusercontent.com/mikailbayram/quran/master/docs/screenshots/reading-dark.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-21">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

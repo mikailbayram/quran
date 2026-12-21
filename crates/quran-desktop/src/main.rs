@@ -12,7 +12,7 @@ mod window;
 use adw::prelude::*;
 use gtk::glib;
 
-const APP_ID: &str = "com.quran.Desktop";
+const APP_ID: &str = "io.github.mikailbayram.Quran";
 
 /// Record panics (which abort inside GTK callbacks) with a backtrace.
 fn install_crash_log() {
