@@ -56,9 +56,18 @@
     <control>pointing</control>
   </supports>
   <releases>
-    <release version="0.1.0" date="2026-12-21">
+    <release version="0.1.1" date="2026-12-21">
       <description>
-        <p>First release.</p>
+        <ul>
+          <li>The app ID is now io.github.mikailbayram.Quran</li>
+          <li>Clicking a word plays the right audio in verses with pause marks</li>
+          <li>Released under the MIT license</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-10-18">
+      <description>
+        <p>First tagged version.</p>
       </description>
     </release>
   </releases>

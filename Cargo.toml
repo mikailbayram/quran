@@ -4,7 +4,7 @@ members = ["crates/quran-core", "crates/quran-desktop"]
 
 [workspace.package]
 edition = "2024"
-version = "0.1.0"
+version = "0.1.1"
 license = "MIT"
 authors = ["Mikail Bayram"]
 repository = "https://github.com/mikailbayram/quran"
