@@ -29,7 +29,11 @@ fn install_crash_log() {
                 .unwrap_or(0)
         );
         use std::io::Write;
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+        {
             let _ = f.write_all(entry.as_bytes());
         }
         default(info);

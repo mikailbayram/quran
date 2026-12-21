@@ -348,16 +348,16 @@ impl Reader {
             let Some(slot) = widget_data::<_, Rc<Slot>>(&slot_w, "slot") else {
                 return;
             };
-            if let Some(row) = slot.row.get() {
-                if let Some(n) = row.verse_number() {
-                    let mut rows = reader.rows.borrow_mut();
-                    if rows
-                        .get(&n)
-                        .map(|w| w.as_ptr() == Rc::as_ptr(row))
-                        .unwrap_or(false)
-                    {
-                        rows.remove(&n);
-                    }
+            if let Some(row) = slot.row.get()
+                && let Some(n) = row.verse_number()
+            {
+                let mut rows = reader.rows.borrow_mut();
+                if rows
+                    .get(&n)
+                    .map(|w| w.as_ptr() == Rc::as_ptr(row))
+                    .unwrap_or(false)
+                {
+                    rows.remove(&n);
                 }
             }
         });
@@ -433,10 +433,10 @@ impl Reader {
                 }
                 if l.model().is_none() {
                     l.set_model(Some(&gtk::NoSelection::new(Some(m.clone()))));
-                    if std::env::var_os("QURAN_NOSCROLL").is_none() {
-                        if let Some(r) = w.upgrade() {
-                            r.scroll_to_verse(r.top_verse.get());
-                        }
+                    if std::env::var_os("QURAN_NOSCROLL").is_none()
+                        && let Some(r) = w.upgrade()
+                    {
+                        r.scroll_to_verse(r.top_verse.get());
                     }
                 }
                 glib::ControlFlow::Break
@@ -615,16 +615,17 @@ impl Reader {
         let n = items.len() as u32;
         // index 0 is the header, so verse k lives at index k
         self.model.splice(start, n, &items);
-        if let Some(target) = self.pending_scroll.get() {
-            if target >= start && target < start + n {
-                self.pending_scroll.set(None);
-                let w = Rc::downgrade(self);
-                glib::idle_add_local_once(move || {
-                    if let Some(r) = w.upgrade() {
-                        r.scroll_to_verse(target);
-                    }
-                });
-            }
+        if let Some(target) = self.pending_scroll.get()
+            && target >= start
+            && target < start + n
+        {
+            self.pending_scroll.set(None);
+            let w = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                if let Some(r) = w.upgrade() {
+                    r.scroll_to_verse(target);
+                }
+            });
         }
     }
 
@@ -740,15 +741,14 @@ impl Reader {
             return;
         }
         let rows = self.rows.borrow();
-        if was_here && (prev.verse != snap.verse || !here) {
-            if let Some(r) = rows.get(&prev.verse).and_then(Weak::upgrade) {
-                r.set_playing(false, None, false);
-            }
+        if was_here
+            && (prev.verse != snap.verse || !here)
+            && let Some(r) = rows.get(&prev.verse).and_then(Weak::upgrade)
+        {
+            r.set_playing(false, None, false);
         }
-        if here {
-            if let Some(r) = rows.get(&snap.verse).and_then(Weak::upgrade) {
-                r.set_playing(true, snap.word, snap.playing);
-            }
+        if here && let Some(r) = rows.get(&snap.verse).and_then(Weak::upgrade) {
+            r.set_playing(true, snap.word, snap.playing);
         }
         drop(rows);
         let pages: Vec<_> = self
@@ -777,10 +777,10 @@ impl Reader {
     fn follow_verse(&self, verse: u32) {
         let reading = self.stack.visible_child_name().as_deref() == Some("reading");
         if reading {
-            if let Some(page) = self.page_of_verse(verse) {
-                if !self.page_views.borrow().contains_key(&page) || !self.page_visible(page) {
-                    self.scroll_to_verse(verse);
-                }
+            if let Some(page) = self.page_of_verse(verse)
+                && (!self.page_views.borrow().contains_key(&page) || !self.page_visible(page))
+            {
+                self.scroll_to_verse(verse);
             }
             return;
         }
@@ -925,10 +925,11 @@ impl Reader {
                     let visible = v.root.is_mapped()
                         && bottom > 40.0
                         && pt.y() < self.pages_scroller.height() as f32;
-                    if visible && best.map(|b| pt.y() < b.0).unwrap_or(true) {
-                        if let Some(first) = v.first_verse() {
-                            best = Some((pt.y(), first));
-                        }
+                    if visible
+                        && best.map(|b| pt.y() < b.0).unwrap_or(true)
+                        && let Some(first) = v.first_verse()
+                    {
+                        best = Some((pt.y(), first));
                     }
                 }
             }
@@ -961,13 +962,12 @@ impl Reader {
             .borrow()
             .get(verse.saturating_sub(1) as usize)
             .and_then(|v| v.clone())
+            && let Some(c) = ctx().chapter(ch)
         {
-            if let Some(c) = ctx().chapter(ch) {
-                self.title.set_subtitle(&format!(
-                    "{} · Juz {} · Page {}",
-                    c.translated_name.name, v.juz_number, v.page_number
-                ));
-            }
+            self.title.set_subtitle(&format!(
+                "{} · Juz {} · Page {}",
+                c.translated_name.name, v.juz_number, v.page_number
+            ));
         }
         self.nav.select_verse(verse);
     }
@@ -1029,11 +1029,11 @@ impl Reader {
                         ready(v.clone());
                         // other views bound to the page while fetching
                         if let Some(view) = r.page_views.borrow().get(&page).and_then(Weak::upgrade)
+                            && view.page.get() == page
+                            && !view.rendered.get()
+                            && !view.dirty.get()
                         {
-                            if view.page.get() == page && !view.rendered.get() && !view.dirty.get()
-                            {
-                                view.render(&r, &v);
-                            }
+                            view.render(&r, &v);
                         }
                     }
                     Err(e) => ctx().toast_error("Couldn't load this page", &e),
@@ -1207,7 +1207,8 @@ impl PageView {
         sheet.append(&body);
         sheet.append(&footer);
         root.append(&sheet);
-        let view = Rc::new(Self {
+
+        Rc::new(Self {
             root,
             body,
             footer,
@@ -1221,8 +1222,7 @@ impl PageView {
             first: Cell::new(None),
             reader: RefCell::new(Weak::new()),
             dirty: Cell::new(false),
-        });
-        view
+        })
     }
 
     fn first_verse(&self) -> Option<u32> {
@@ -1353,10 +1353,10 @@ impl PageView {
                 for w in &v.words {
                     lines.entry(w.line_number).or_default().push((v, w));
                 }
-                if v.verse_number == 1 {
-                    if let Some(w) = v.words.first() {
-                        starts.insert(w.line_number, v.chapter_id());
-                    }
+                if v.verse_number == 1
+                    && let Some(w) = v.words.first()
+                {
+                    starts.insert(w.line_number, v.chapter_id());
                 }
             }
             let last_line = lines.keys().max().copied().unwrap_or(15).max(15);
@@ -1370,9 +1370,11 @@ impl PageView {
                 }
                 if slot >= 1 && !lines.contains_key(&slot) {
                     specials.insert(slot, surah_banner(ch));
-                } else if !specials.contains_key(&line.saturating_sub(1)) {
+                } else {
                     // no free line (e.g. pages 1–2): put the banner above
-                    specials.insert(line.saturating_sub(1).max(0), surah_banner(ch));
+                    specials
+                        .entry(line.saturating_sub(1))
+                        .or_insert_with(|| surah_banner(ch));
                 }
             }
             let first_line = lines
@@ -1482,7 +1484,9 @@ impl PageView {
                             let scale = (fit / *width as f64).clamp(0.85, 1.0);
                             run.set_scale(scale);
                             let scaled = *width as f64 * scale;
-                            run.set_gap(((target as f64 - scaled) / (count - 1) as f64).max(min_gap));
+                            run.set_gap(
+                                ((target as f64 - scaled) / (count - 1) as f64).max(min_gap),
+                            );
                         } else {
                             run.set_gap(gap.max(min_gap));
                         }
@@ -1533,15 +1537,15 @@ impl PageView {
             run.set_active(hit);
         }
         let words = self.words.borrow();
-        if let Some((c, v, Some(w))) = old {
-            if let Some(view) = words.get(&(c, v, w)) {
-                view.set_active(false);
-            }
+        if let Some((c, v, Some(w))) = old
+            && let Some(view) = words.get(&(c, v, w))
+        {
+            view.set_active(false);
         }
-        if let Some((c, v, Some(w))) = new {
-            if let Some(view) = words.get(&(c, v, w)) {
-                view.set_active(true);
-            }
+        if let Some((c, v, Some(w))) = new
+            && let Some(view) = words.get(&(c, v, w))
+        {
+            view.set_active(true);
         }
     }
 }

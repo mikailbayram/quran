@@ -282,10 +282,10 @@ impl VerseRow {
             let generation = self.generation.get();
             let weak = Rc::downgrade(self);
             ctx().fonts.ensure(f, move || {
-                if let Some(r) = weak.upgrade() {
-                    if r.generation.get() == generation {
-                        r.render_words();
-                    }
+                if let Some(r) = weak.upgrade()
+                    && r.generation.get() == generation
+                {
+                    r.render_words();
                 }
             });
         }
@@ -340,15 +340,15 @@ impl VerseRow {
         let word = if on { word } else { None };
         if self.active_word.get() != word {
             let words = self.words.borrow();
-            if let Some(old) = self.active_word.get() {
-                if let Some(w) = words.get(old.saturating_sub(1) as usize) {
-                    w.set_active(false);
-                }
+            if let Some(old) = self.active_word.get()
+                && let Some(w) = words.get(old.saturating_sub(1) as usize)
+            {
+                w.set_active(false);
             }
-            if let Some(new) = word {
-                if let Some(w) = words.get(new.saturating_sub(1) as usize) {
-                    w.set_active(true);
-                }
+            if let Some(new) = word
+                && let Some(w) = words.get(new.saturating_sub(1) as usize)
+            {
+                w.set_active(true);
             }
             self.active_word.set(word);
         }
@@ -447,10 +447,10 @@ impl ChapterHeader {
         // recolour the calligraphy when the theme changes
         let w = Rc::downgrade(&header);
         ctx().connect_settings(move |old, new| {
-            if old.theme != new.theme {
-                if let Some(h) = w.upgrade() {
-                    h.bismillah.set_paintable(Some(&bismillah_art()));
-                }
+            if old.theme != new.theme
+                && let Some(h) = w.upgrade()
+            {
+                h.bismillah.set_paintable(Some(&bismillah_art()));
             }
         });
         let w = Rc::downgrade(&header);
@@ -493,10 +493,10 @@ pub fn bismillah_art() -> gtk::Svg {
     }
     let color = crate::theme::text_color(&ctx().settings());
     CACHE.with(|c| {
-        if let Some((col, svg)) = c.borrow().as_ref() {
-            if *col == color {
-                return svg.clone();
-            }
+        if let Some((col, svg)) = c.borrow().as_ref()
+            && *col == color
+        {
+            return svg.clone();
         }
         let src = include_str!("../../resources/bismillah.svg").replace("currentColor", color);
         let svg = gtk::Svg::from_bytes(&gtk::glib::Bytes::from_owned(src.into_bytes()));

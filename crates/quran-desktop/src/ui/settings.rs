@@ -331,10 +331,10 @@ impl SettingsPanel {
         let w = Rc::downgrade(self);
         self.wbw_language.connect_selected_notify(move |r| {
             let Some(p) = w.upgrade() else { return };
-            if guard(&p) {
-                if let Some((code, _)) = WBW_LANGUAGES.get(r.selected() as usize) {
-                    ctx().update_settings(|s| s.wbw_language = code.to_string());
-                }
+            if guard(&p)
+                && let Some((code, _)) = WBW_LANGUAGES.get(r.selected() as usize)
+            {
+                ctx().update_settings(|s| s.wbw_language = code.to_string());
             }
         });
         let w = Rc::downgrade(self);
@@ -352,10 +352,10 @@ impl SettingsPanel {
         let w = Rc::downgrade(self);
         self.tafsir.connect_selected_notify(move |r| {
             let Some(p) = w.upgrade() else { return };
-            if guard(&p) {
-                if let Some(id) = p.tafsir_ids.borrow().get(r.selected() as usize).copied() {
-                    ctx().update_settings(|s| s.tafsir = id);
-                }
+            if guard(&p)
+                && let Some(id) = p.tafsir_ids.borrow().get(r.selected() as usize).copied()
+            {
+                ctx().update_settings(|s| s.tafsir = id);
             }
         });
     }

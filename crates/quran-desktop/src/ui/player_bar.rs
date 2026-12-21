@@ -153,15 +153,15 @@ impl PlayerBar {
         // changes seek right away.
         let w = Rc::downgrade(&bar);
         bar.scale.connect_change_value(move |_, _, value| {
-            if let Some(b) = w.upgrade() {
-                if !b.updating.get() {
-                    let ms = value.clamp(0.0, b.scale.adjustment().upper()) as u64;
-                    if b.pressed.get() {
-                        b.dragging.set(true);
-                        b.elapsed.set_text(&format_ms(ms));
-                    } else {
-                        ctx().player.seek_ms(ms);
-                    }
+            if let Some(b) = w.upgrade()
+                && !b.updating.get()
+            {
+                let ms = value.clamp(0.0, b.scale.adjustment().upper()) as u64;
+                if b.pressed.get() {
+                    b.dragging.set(true);
+                    b.elapsed.set_text(&format_ms(ms));
+                } else {
+                    ctx().player.seek_ms(ms);
                 }
             }
             gtk::glib::Propagation::Proceed

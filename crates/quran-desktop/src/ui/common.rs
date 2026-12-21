@@ -215,15 +215,15 @@ impl WordView {
         let tip = if opts.tooltip && !is_end {
             ctx().with_settings(|s| {
                 let mut parts = vec![];
-                if s.wbw_transliteration {
-                    if let Some(t) = tl {
-                        parts.push(t.to_string());
-                    }
+                if s.wbw_transliteration
+                    && let Some(t) = tl
+                {
+                    parts.push(t.to_string());
                 }
-                if s.wbw_translation {
-                    if let Some(t) = tr {
-                        parts.push(t.to_string());
-                    }
+                if s.wbw_translation
+                    && let Some(t) = tr
+                {
+                    parts.push(t.to_string());
                 }
                 (!parts.is_empty()).then(|| parts.join("\n"))
             })

@@ -88,10 +88,10 @@ impl MushafLine {
         });
         let w = Rc::downgrade(&line);
         motion.connect_leave(move |_| {
-            if let Some(l) = w.upgrade() {
-                if l.hover.replace(None).is_some() {
-                    l.apply_attrs();
-                }
+            if let Some(l) = w.upgrade()
+                && l.hover.replace(None).is_some()
+            {
+                l.apply_attrs();
             }
         });
         line.label.add_controller(motion);
@@ -203,7 +203,7 @@ impl MushafLine {
                 attrs.insert(a);
             }
         }
-        let (accent, faint) = ctx().with_settings(|s| crate::theme::accent_colors(s));
+        let (accent, faint) = ctx().with_settings(crate::theme::accent_colors);
         let range = |i: usize| self.ranges[i];
         for (i, bg) in [(self.hover.get(), false), (self.active.get(), true)] {
             let Some(i) = i.filter(|i| *i < n) else {

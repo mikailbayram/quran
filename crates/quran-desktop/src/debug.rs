@@ -142,12 +142,19 @@ fn snap(path: &std::path::Path) {
     let paintable = gtk::WidgetPaintable::new(Some(win));
     let (w, h) = (win.width() as f64, win.height() as f64);
     // render at the display's scale so HiDPI screenshots stay sharp
-    let scale = win.native().and_then(|n| n.surface()).map(|s| s.scale()).unwrap_or(1.0);
+    let scale = win
+        .native()
+        .and_then(|n| n.surface())
+        .map(|s| s.scale())
+        .unwrap_or(1.0);
     let snapshot = gtk::Snapshot::new();
     snapshot.scale(scale as f32, scale as f32);
     paintable.snapshot(&snapshot, w, h);
     let Some(node) = snapshot.to_node() else {
-        eprintln!("debug snap: nothing to draw (window mapped={})", win.is_mapped());
+        eprintln!(
+            "debug snap: nothing to draw (window mapped={})",
+            win.is_mapped()
+        );
         return;
     };
     let Some(renderer) = win.renderer() else {
@@ -166,26 +173,27 @@ fn probe(w: &gtk::Widget, n: &mut u32) {
     if *n >= 4 {
         return;
     }
-    if let Some(l) = w.downcast_ref::<gtk::Label>() {
-        if l.has_css_class("arabic-word") && l.is_mapped() {
-            *n += 1;
-            let desc = l.pango_context().font_description().map(|d| d.to_string());
-            let runs: Vec<String> = l
-                .layout()
-                .line(0)
-                .map(|li| {
-                    li.runs()
-                        .iter()
-                        .map(|r| r.item().analysis().font().describe().to_string())
-                        .collect()
-                })
-                .unwrap_or_default();
-            eprintln!(
-                "probe classes={:?} ctxdesc={desc:?} runs={runs:?} text={:?}",
-                l.css_classes(),
-                l.text()
-            );
-        }
+    if let Some(l) = w.downcast_ref::<gtk::Label>()
+        && l.has_css_class("arabic-word")
+        && l.is_mapped()
+    {
+        *n += 1;
+        let desc = l.pango_context().font_description().map(|d| d.to_string());
+        let runs: Vec<String> = l
+            .layout()
+            .line(0)
+            .map(|li| {
+                li.runs()
+                    .iter()
+                    .map(|r| r.item().analysis().font().describe().to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        eprintln!(
+            "probe classes={:?} ctxdesc={desc:?} runs={runs:?} text={:?}",
+            l.css_classes(),
+            l.text()
+        );
     }
     let mut c = w.first_child();
     while let Some(ch) = c {
@@ -220,7 +228,7 @@ fn bench(arg: &str) {
     glib::timeout_add_local(Duration::from_millis(8), move || {
         n.set(n.get() + 1);
         adj.set_value(adj.value() + 45.0);
-        if n.get() % 100 == 0 {
+        if n.get().is_multiple_of(100) {
             eprintln!(
                 "bench step {} value={:.0} upper={:.0}",
                 n.get(),

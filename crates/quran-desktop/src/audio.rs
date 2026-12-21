@@ -344,11 +344,11 @@ impl Player {
         // Leaving the verse being repeated / played alone.
         if verse != snap.verse && snap.verse > 0 && ms > 0 {
             if repeat == RepeatMode::Verse {
-                if let Some(t) = audio.timing_for_verse(snap.verse) {
-                    if ms >= t.timestamp_to {
-                        self.seek_ms(t.timestamp_from);
-                        return;
-                    }
+                if let Some(t) = audio.timing_for_verse(snap.verse)
+                    && ms >= t.timestamp_to
+                {
+                    self.seek_ms(t.timestamp_from);
+                    return;
                 }
             } else if stop_after == Some(snap.verse) {
                 self.play.pause();
@@ -425,13 +425,12 @@ fn disable_video(play: &gst_play::Play) {
     // playbin flags: audio (0x2) + soft-volume (0x10); no video, no subtitles
     if pipeline.has_property("flags") {
         let flags = pipeline.property_value("flags");
-        if let Ok(class) = glib_flags_class(&flags) {
-            if let Some(v) = class
+        if let Ok(class) = glib_flags_class(&flags)
+            && let Some(v) = class
                 .builder_with_value(flags.clone())
                 .and_then(|b| b.unset_by_nick("video").unset_by_nick("text").build())
-            {
-                pipeline.set_property_from_value("flags", &v);
-            }
+        {
+            pipeline.set_property_from_value("flags", &v);
         }
     }
 }

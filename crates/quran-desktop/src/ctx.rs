@@ -11,6 +11,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
 type SettingsListener = Rc<dyn Fn(&Settings, &Settings)>;
+type ChapterWaiter = Box<dyn FnOnce(Rc<Vec<Chapter>>)>;
 
 pub struct Ctx {
     pub client: Client,
@@ -19,7 +20,7 @@ pub struct Ctx {
     settings: RefCell<Settings>,
     listeners: RefCell<Vec<SettingsListener>>,
     chapters: RefCell<Rc<Vec<Chapter>>>,
-    chapter_waiters: RefCell<Vec<Box<dyn FnOnce(Rc<Vec<Chapter>>)>>>,
+    chapter_waiters: RefCell<Vec<ChapterWaiter>>,
     pub translations: RefCell<Option<Rc<Vec<TranslationResource>>>>,
     pub tafsirs: RefCell<Option<Rc<Vec<TafsirResource>>>>,
     pub reciters: RefCell<Option<Rc<Vec<Reciter>>>>,

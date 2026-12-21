@@ -191,10 +191,11 @@ fn fill_quick(list: &gtk::ListBox, q: &str, dialog: &adw::Dialog) {
     let mut items: Vec<(String, String, u32, Option<u32>)> = vec![];
     let lower = q.to_lowercase();
     if let Some((c, v)) = parse_verse_key(q) {
-        if let Some(ch) = ctx().chapter(c) {
-            if v >= 1 && v <= ch.verses_count {
-                items.push((format!("Go to {c}:{v}"), ch.name_simple.clone(), c, Some(v)));
-            }
+        if let Some(ch) = ctx().chapter(c)
+            && v >= 1
+            && v <= ch.verses_count
+        {
+            items.push((format!("Go to {c}:{v}"), ch.name_simple.clone(), c, Some(v)));
         }
     } else if let Some(n) = lower
         .strip_prefix("juz")
@@ -267,10 +268,10 @@ fn open_juz(n: u32) {
     let client = ctx().client.clone();
     runtime::spawn(async move { client.juzs().await }, move |res| match res {
         Ok(juzs) => {
-            if let Some(j) = juzs.iter().find(|j| j.juz_number == n) {
-                if let Some((c, v, _)) = j.ranges().first().copied() {
-                    crate::window::open_chapter(c, Some(v));
-                }
+            if let Some(j) = juzs.iter().find(|j| j.juz_number == n)
+                && let Some((c, v, _)) = j.ranges().first().copied()
+            {
+                crate::window::open_chapter(c, Some(v));
             }
         }
         Err(e) => ctx().toast_error("Couldn't open this juz", &e),

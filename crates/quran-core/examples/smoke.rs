@@ -52,9 +52,6 @@ async fn main() {
         s.results.first().map(|r| &r.verse_key)
     );
     println!("tafsir {}", &c.tafsir(169, "1:1").await.unwrap().text[..80]);
-    println!(
-        "info {}",
-        &c.chapter_info(1, "en").await.unwrap().short_text
-    );
+    println!("info {}", c.chapter_info(1, "en").await.unwrap().short_text);
     println!("langs {}", c.languages().await.unwrap().len());
 }

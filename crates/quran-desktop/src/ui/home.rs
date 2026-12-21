@@ -212,11 +212,11 @@ impl Home {
                 crate::window::open_chapter(c, Some(v));
                 return;
             }
-            if let Ok(n) = q.parse::<u32>() {
-                if (1..=114).contains(&n) {
-                    crate::window::open_chapter(n, None);
-                    return;
-                }
+            if let Ok(n) = q.parse::<u32>()
+                && (1..=114).contains(&n)
+            {
+                crate::window::open_chapter(n, None);
+                return;
             }
             // exactly one surah matches: open it, otherwise search the text
             let matches: Vec<u32> = h
@@ -335,37 +335,37 @@ impl Home {
     /// Update "continue reading" and bookmarks (called when returning home).
     pub fn refresh(&self) {
         clear_box(&self.continue_box);
-        if let Some(lr) = ctx().client.store().last_read() {
-            if let Some(ch) = ctx().chapter(lr.chapter_id) {
-                let title = label("Continue Reading", &["section-title"]);
-                let card = gtk::Button::new();
-                card.add_css_class("continue-card");
-                card.add_css_class("flat");
-                let b = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-                let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
-                text.append(&label(&ch.name_simple, &["card-title"]));
-                text.append(&label(
-                    &format!("Verse {} of {}", lr.verse_number, ch.verses_count),
-                    &["card-subtitle"],
-                ));
-                text.set_hexpand(true);
-                let glyph = gtk::Label::new(Some(&surah_glyph(ch.id)));
-                glyph.add_css_class("surah-glyph");
-                let progress = gtk::ProgressBar::new();
-                progress.set_fraction(lr.verse_number as f64 / ch.verses_count.max(1) as f64);
-                progress.set_valign(gtk::Align::Center);
-                progress.set_size_request(120, -1);
-                b.append(&text);
-                b.append(&progress);
-                b.append(&glyph);
-                card.set_child(Some(&b));
-                card.set_halign(gtk::Align::Start);
-                card.set_size_request(420, -1);
-                let (c, v) = (lr.chapter_id, lr.verse_number);
-                card.connect_clicked(move |_| crate::window::open_chapter(c, Some(v)));
-                self.continue_box.append(&title);
-                self.continue_box.append(&card);
-            }
+        if let Some(lr) = ctx().client.store().last_read()
+            && let Some(ch) = ctx().chapter(lr.chapter_id)
+        {
+            let title = label("Continue Reading", &["section-title"]);
+            let card = gtk::Button::new();
+            card.add_css_class("continue-card");
+            card.add_css_class("flat");
+            let b = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+            let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+            text.append(&label(&ch.name_simple, &["card-title"]));
+            text.append(&label(
+                &format!("Verse {} of {}", lr.verse_number, ch.verses_count),
+                &["card-subtitle"],
+            ));
+            text.set_hexpand(true);
+            let glyph = gtk::Label::new(Some(&surah_glyph(ch.id)));
+            glyph.add_css_class("surah-glyph");
+            let progress = gtk::ProgressBar::new();
+            progress.set_fraction(lr.verse_number as f64 / ch.verses_count.max(1) as f64);
+            progress.set_valign(gtk::Align::Center);
+            progress.set_size_request(120, -1);
+            b.append(&text);
+            b.append(&progress);
+            b.append(&glyph);
+            card.set_child(Some(&b));
+            card.set_halign(gtk::Align::Start);
+            card.set_size_request(420, -1);
+            let (c, v) = (lr.chapter_id, lr.verse_number);
+            card.connect_clicked(move |_| crate::window::open_chapter(c, Some(v)));
+            self.continue_box.append(&title);
+            self.continue_box.append(&card);
         }
         self.continue_box
             .set_visible(self.continue_box.first_child().is_some());
