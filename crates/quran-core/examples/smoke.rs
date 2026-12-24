@@ -9,6 +9,7 @@ async fn main() {
     let q = VerseQuery {
         translations: vec![131, 20],
         wbw_language: "en".into(),
+        font: QuranFont::QpcV2,
     };
     let t = std::time::Instant::now();
     let ch = c.chapters("en").await.unwrap();

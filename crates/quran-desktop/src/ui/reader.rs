@@ -486,6 +486,8 @@ impl Reader {
         self.rows.borrow_mut().clear();
         // pages are filtered per surah, so a shared page must be rebuilt
         self.page_cache.borrow_mut().clear();
+        // responses to the previous load are dropped (see `page_verses`)
+        self.page_inflight.borrow_mut().clear();
 
         // Already-downloaded text is parsed synchronously so the first frame
         // shows real verses instead of placeholders.
@@ -520,17 +522,17 @@ impl Reader {
         items.push(boxed(Item::Footer(ch.id)));
         self.model.splice(0, self.model.n_items(), &items);
 
-        let pages: Vec<glib::BoxedAnyObject> = (ch.first_page()..=ch.last_page())
+        let font = ctx().with_settings(|s| s.quran_font);
+        let pages: Vec<glib::BoxedAnyObject> = (ch.first_page()..=ch.last_page(font))
             .map(glib::BoxedAnyObject::new)
             .collect();
         self.pages_model
             .splice(0, self.pages_model.n_items(), &pages);
 
         // Fetch this chapter's page fonts up front so glyphs are ready when scrolled to.
-        let font = ctx().with_settings(|s| s.quran_font);
         ctx().fonts.prefetch_pages(
             font,
-            ch.first_page()..=ch.last_page().min(ch.first_page() + 8),
+            ch.first_page()..=ch.last_page(font).min(ch.first_page() + 8),
         );
 
         // Scroll once the target verse has real content; scrolling into
@@ -710,7 +712,10 @@ impl Reader {
         if self.chapter.get() == 0 {
             return;
         }
-        if old.translations != new.translations || old.wbw_language != new.wbw_language {
+        if old.translations != new.translations
+            || old.wbw_language != new.wbw_language
+            || old.quran_font.mushaf_id() != new.quran_font.mushaf_id()
+        {
             self.reload();
             return;
         }
@@ -990,9 +995,10 @@ impl Reader {
             .map(|v| (**v).clone())
             .collect();
         // Edge pages can hold other surahs too; those come from the page endpoint.
+        let font = ctx().with_settings(|s| s.quran_font);
         let interior = ctx()
             .chapter(self.chapter.get())
-            .is_some_and(|c| page > c.first_page() && page < c.last_page());
+            .is_some_and(|c| page > c.first_page() && page < c.last_page(font));
         let complete = interior
             && !from_chapter.is_empty()
             && self.verses.borrow().iter().all(|v| v.is_some());
@@ -1005,6 +1011,7 @@ impl Reader {
         let q = VerseQuery {
             translations: vec![],
             wbw_language: ctx().with_settings(|s| s.wbw_language.clone()),
+            font,
         };
         if let Some(v) = ctx().client.cached_verses_by_page(page, &q) {
             let v = Rc::new(v);
@@ -1016,11 +1023,15 @@ impl Reader {
             return; // the view will be refreshed when the in-flight request lands
         }
         let client = ctx().client.clone();
+        let token = self.token.get();
         let w = Rc::downgrade(self);
         runtime::spawn(
             async move { client.verses_by_page(page, &q).await },
             move |res| {
                 let Some(r) = w.upgrade() else { return };
+                if r.token.get() != token {
+                    return; // reloaded since, maybe with another edition's pages
+                }
                 r.page_inflight.borrow_mut().remove(&page);
                 match res {
                     Ok(v) => {

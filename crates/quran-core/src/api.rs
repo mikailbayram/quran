@@ -4,6 +4,7 @@
 //! response is stored forever and served locally afterwards.
 
 use crate::models::*;
+use crate::settings::QuranFont;
 use crate::store::Store;
 use futures::StreamExt;
 use serde::de::DeserializeOwned;
@@ -36,6 +37,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub struct VerseQuery {
     pub translations: Vec<u32>,
     pub wbw_language: String,
+    /// Decides which printed edition the page and line numbers follow.
+    pub font: QuranFont,
 }
 
 impl VerseQuery {
@@ -49,8 +52,9 @@ impl VerseQuery {
         format!(
             "words=true&translations={tr}&translation_fields=resource_name,language_name\
              &word_fields=text_uthmani,text_indopak,code_v2,code_v1\
-             &fields=text_uthmani&language={}",
-            self.wbw_language
+             &fields=text_uthmani&language={}&mushaf={}",
+            self.wbw_language,
+            self.font.mushaf_id()
         )
     }
 }
@@ -181,16 +185,18 @@ impl Client {
         serde_json::from_slice(&bytes).ok()
     }
 
+    // Verses come from the QDC API: v4 ignores `mushaf` and is inconsistent with
+    // itself, splitting pages like the V1 print but numbering words like V2.
     fn verses_by_chapter_url(chapter: u32, page: u32, q: &VerseQuery) -> String {
         format!(
-            "{API_V4}/verses/by_chapter/{chapter}?{}&per_page=50&page={page}",
+            "{API_QDC}/verses/by_chapter/{chapter}?{}&per_page=50&page={page}",
             q.params()
         )
     }
 
     fn verses_by_page_url(mushaf_page: u32, q: &VerseQuery) -> String {
         format!(
-            "{API_V4}/verses/by_page/{mushaf_page}?{}&per_page=50",
+            "{API_QDC}/verses/by_page/{mushaf_page}?{}&per_page=50",
             q.params()
         )
     }
@@ -251,7 +257,7 @@ impl Client {
             verse: Verse,
         }
         let r: R = self
-            .get_json(&format!("{API_V4}/verses/by_key/{key}?{}", q.params()))
+            .get_json(&format!("{API_QDC}/verses/by_key/{key}?{}", q.params()))
             .await?;
         Ok(r.verse)
     }
