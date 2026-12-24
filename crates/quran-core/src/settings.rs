@@ -11,13 +11,13 @@ pub enum Theme {
 }
 
 /// Script used for the Arabic text, mirroring quran.com's "Quran font" setting.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum QuranFont {
     /// King Fahd Complex (QPC) V2 per-page glyph fonts; pixel-identical to the printed Madani Mushaf.
     #[default]
     QpcV2,
-    /// King Fahd Complex V1 glyphs: the older 1405 AH print, same page layout.
+    /// King Fahd Complex V1 glyphs: the older 1405 AH print, whose page and line breaks differ in places.
     QpcV1,
     /// KFGQPC Uthmanic Hafs Unicode text.
     Uthmani,
@@ -96,6 +96,15 @@ impl Default for Settings {
 }
 
 impl QuranFont {
+    /// quran.com's id of the printed edition whose page and line breaks go with
+    /// this script. Glyph codes only make sense with their own edition's pages.
+    pub fn mushaf_id(self) -> u32 {
+        match self {
+            QuranFont::QpcV1 => 2,
+            _ => 1,
+        }
+    }
+
     /// The per-page glyph font needed for `page`, for the QPC scripts.
     pub fn page_font(self, page: u32) -> Option<crate::FontFile> {
         match self {

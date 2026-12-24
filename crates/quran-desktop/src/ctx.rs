@@ -111,6 +111,7 @@ impl Ctx {
         self.with_settings(|s| VerseQuery {
             translations: s.translations.clone(),
             wbw_language: s.wbw_language.clone(),
+            font: s.quran_font,
         })
     }
 

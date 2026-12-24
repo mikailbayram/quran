@@ -157,7 +157,14 @@ pub fn show_chapter_info(chapter: u32) {
             },
         ),
         ("Order", ch.revelation_order.to_string()),
-        ("Pages", format!("{}–{}", ch.first_page(), ch.last_page())),
+        (
+            "Pages",
+            format!(
+                "{}–{}",
+                ch.first_page(),
+                ch.last_page(ctx().with_settings(|s| s.quran_font))
+            ),
+        ),
     ] {
         let b = gtk::Box::new(gtk::Orientation::Vertical, 2);
         b.append(&label(k, &["card-subtitle"]));
